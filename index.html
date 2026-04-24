@@ -948,23 +948,47 @@
     <!-- ═══ PRODUCTS ═══ -->
     <div class="panel" id="panel-products">
       <div class="section-title">🥦 Cardápio de Produtos</div>
-      <div class="section-sub">Gerencie os produtos que o agente IA conhece e divulga</div>
+      <div class="section-sub">Clique em qualquer produto para editar o preço ou remover</div>
 
       <div style="display:flex;gap:10px;margin-bottom:20px">
-        <button class="btn btn-primary" onclick="showNotif('Produto adicionado! O agente já sabe sobre ele 🌿')">+ Adicionar Produto</button>
-        <button class="btn btn-outline">📤 Exportar Lista</button>
+        <button class="btn btn-primary" onclick="abrirModalProduto()">+ Adicionar Produto</button>
       </div>
 
-      <div class="product-grid">
-        <div class="product-card"><div class="product-emoji">🍌</div><div class="product-name">Banana Prata</div><div class="product-price">R$ 3,50/kg</div><div class="product-stock">✅ Em estoque</div></div>
-        <div class="product-card"><div class="product-emoji">🍅</div><div class="product-name">Tomate Cereja</div><div class="product-price">R$ 7,90/kg</div><div class="product-stock">✅ Em estoque</div></div>
-        <div class="product-card"><div class="product-emoji">🥬</div><div class="product-name">Alface Crespa</div><div class="product-price">R$ 2,50/un</div><div class="product-stock">✅ Em estoque</div></div>
-        <div class="product-card"><div class="product-emoji">🥕</div><div class="product-name">Cenoura Baby</div><div class="product-price">R$ 4,00/kg</div><div class="product-stock">✅ Em estoque</div></div>
-        <div class="product-card"><div class="product-emoji">🍊</div><div class="product-name">Laranja Lima</div><div class="product-price">R$ 4,50/kg</div><div class="product-stock">✅ Em estoque</div></div>
-        <div class="product-card"><div class="product-emoji">🥦</div><div class="product-name">Brócolis</div><div class="product-price">R$ 5,90/un</div><div class="product-stock">⚠️ Pouco estoque</div></div>
-        <div class="product-card"><div class="product-emoji">🍠</div><div class="product-name">Batata Doce</div><div class="product-price">R$ 5,00/kg</div><div class="product-stock">✅ Em estoque</div></div>
-        <div class="product-card"><div class="product-emoji">🫑</div><div class="product-name">Pimentão Verde</div><div class="product-price">R$ 6,90/kg</div><div class="product-stock">✅ Em estoque</div></div>
-        <div class="product-card"><div class="product-emoji">🧅</div><div class="product-name">Cebola Roxa</div><div class="product-price">R$ 4,20/kg</div><div class="product-stock">✅ Em estoque</div></div>
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+
+    <!-- MODAL PRODUTO -->
+    <div id="modal-produto" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:300;align-items:center;justify-content:center;">
+      <div style="background:white;border-radius:16px;padding:28px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
+        <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:20px" id="modal-titulo">Novo Produto</div>
+        <input type="hidden" id="modal-idx">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px">Emoji</label>
+            <input id="modal-emoji" maxlength="4" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 13px;font-size:22px;margin-top:4px;font-family:inherit;outline:none;text-align:center">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px">Nome do Produto</label>
+            <input id="modal-nome" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 13px;font-size:13px;margin-top:4px;font-family:inherit;outline:none">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px">Preço (ex: R$ 3,50/kg)</label>
+            <input id="modal-preco" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 13px;font-size:13px;margin-top:4px;font-family:inherit;outline:none">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px">Estoque</label>
+            <select id="modal-estoque" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 13px;font-size:13px;margin-top:4px;font-family:inherit;outline:none">
+              <option value="✅ Em estoque">✅ Em estoque</option>
+              <option value="⚠️ Pouco estoque">⚠️ Pouco estoque</option>
+              <option value="❌ Sem estoque">❌ Sem estoque</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:20px">
+          <button class="btn btn-primary" style="flex:1" onclick="salvarProduto()">💾 Salvar</button>
+          <button class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+          <button id="btn-excluir" class="btn" style="background:#fee2e2;color:#dc2626;border:none;display:none" onclick="excluirProduto()">🗑️</button>
+        </div>
       </div>
     </div>
 
@@ -1342,6 +1366,108 @@ setInterval(() => {
   const cur = parseInt(msgs.textContent);
   if (Math.random() > 0.7) msgs.textContent = cur + 1;
 }, 8000);
+
+// ── GESTÃO DE PRODUTOS ──
+const PRODUTOS_DEFAULT = [
+  { emoji:'🍌', nome:'Banana Prata',    preco:'R$ 3,50/kg', estoque:'✅ Em estoque' },
+  { emoji:'🍅', nome:'Tomate Cereja',   preco:'R$ 7,90/kg', estoque:'✅ Em estoque' },
+  { emoji:'🥬', nome:'Alface Crespa',   preco:'R$ 2,50/un', estoque:'✅ Em estoque' },
+  { emoji:'🥕', nome:'Cenoura Baby',    preco:'R$ 4,00/kg', estoque:'✅ Em estoque' },
+  { emoji:'🍊', nome:'Laranja Lima',    preco:'R$ 4,50/kg', estoque:'✅ Em estoque' },
+  { emoji:'🥦', nome:'Brócolis',        preco:'R$ 5,90/un', estoque:'⚠️ Pouco estoque' },
+  { emoji:'🍠', nome:'Batata Doce',     preco:'R$ 5,00/kg', estoque:'✅ Em estoque' },
+  { emoji:'🫑', nome:'Pimentão Verde',  preco:'R$ 6,90/kg', estoque:'✅ Em estoque' },
+  { emoji:'🧅', nome:'Cebola Roxa',     preco:'R$ 4,20/kg', estoque:'✅ Em estoque' },
+];
+
+function getProdutos() {
+  try {
+    const s = localStorage.getItem('kitanda_produtos');
+    return s ? JSON.parse(s) : PRODUTOS_DEFAULT;
+  } catch(e) { return PRODUTOS_DEFAULT; }
+}
+
+function saveProdutos(p) {
+  localStorage.setItem('kitanda_produtos', JSON.stringify(p));
+}
+
+function renderProdutos() {
+  const grid = document.getElementById('product-grid');
+  if (!grid) return;
+  const produtos = getProdutos();
+  grid.innerHTML = produtos.map((p, i) => `
+    <div class="product-card" onclick="abrirModalProduto(${i})" style="cursor:pointer;position:relative">
+      <div style="position:absolute;top:8px;right:8px;font-size:10px;color:var(--text-muted)">✏️ editar</div>
+      <div class="product-emoji">${p.emoji}</div>
+      <div class="product-name">${p.nome}</div>
+      <div class="product-price">${p.preco}</div>
+      <div class="product-stock">${p.estoque}</div>
+    </div>`).join('');
+}
+
+function abrirModalProduto(idx) {
+  const modal = document.getElementById('modal-produto');
+  const produtos = getProdutos();
+  const btnExcluir = document.getElementById('btn-excluir');
+  if (idx !== undefined) {
+    const p = produtos[idx];
+    document.getElementById('modal-titulo').textContent = 'Editar Produto';
+    document.getElementById('modal-idx').value = idx;
+    document.getElementById('modal-emoji').value = p.emoji;
+    document.getElementById('modal-nome').value = p.nome;
+    document.getElementById('modal-preco').value = p.preco;
+    document.getElementById('modal-estoque').value = p.estoque;
+    btnExcluir.style.display = 'block';
+  } else {
+    document.getElementById('modal-titulo').textContent = 'Novo Produto';
+    document.getElementById('modal-idx').value = '';
+    document.getElementById('modal-emoji').value = '🌿';
+    document.getElementById('modal-nome').value = '';
+    document.getElementById('modal-preco').value = '';
+    document.getElementById('modal-estoque').value = '✅ Em estoque';
+    btnExcluir.style.display = 'none';
+  }
+  modal.style.display = 'flex';
+}
+
+function fecharModal() {
+  document.getElementById('modal-produto').style.display = 'none';
+}
+
+function salvarProduto() {
+  const produtos = getProdutos();
+  const idx = document.getElementById('modal-idx').value;
+  const p = {
+    emoji:   document.getElementById('modal-emoji').value.trim() || '🌿',
+    nome:    document.getElementById('modal-nome').value.trim(),
+    preco:   document.getElementById('modal-preco').value.trim(),
+    estoque: document.getElementById('modal-estoque').value,
+  };
+  if (!p.nome || !p.preco) { alert('Preencha nome e preço!'); return; }
+  if (idx !== '') { produtos[parseInt(idx)] = p; }
+  else { produtos.push(p); }
+  saveProdutos(produtos);
+  renderProdutos();
+  fecharModal();
+  showNotif(idx !== '' ? 'Produto atualizado! ✅' : 'Produto adicionado! 🌿');
+}
+
+function excluirProduto() {
+  if (!confirm('Remover este produto?')) return;
+  const produtos = getProdutos();
+  const idx = parseInt(document.getElementById('modal-idx').value);
+  produtos.splice(idx, 1);
+  saveProdutos(produtos);
+  renderProdutos();
+  fecharModal();
+  showNotif('Produto removido 🗑️');
+}
+
+document.getElementById('modal-produto').addEventListener('click', function(e) {
+  if (e.target === this) fecharModal();
+});
+
+renderProdutos();
 
 // ── CARREGAR PEDIDOS DO GOOGLE SHEETS ──
 const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRog1-7xDX8eaq9pdh69R5h1J4IhlsRVeczrBCMcACHnQe2WSRTOFNS2b9Di8SuNvkwcKDiWyxazs9H/pub?gid=0&single=true&output=csv';
